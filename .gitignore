@@ -1,0 +1,19 @@
+/JavaApplication27/nbproject/private/
+/GameLibrary/nbproject/private/
+/GameLibrary/build/
+# NetBeans generated files
+**/build/
+**/dist/
+**/nbproject/private/
+
+# macOS files
+.DS_Store
+
+# Java compiled files
+*.class
+
+# Local database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
