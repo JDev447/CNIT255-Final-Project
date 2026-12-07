@@ -5,8 +5,8 @@
 package model;
 
 /**
- *
- * @author joshuadevries
+ * Abstract base class representing a video game
+ * in the digital storefront and library.
  */
 public abstract class GameTitle {
 

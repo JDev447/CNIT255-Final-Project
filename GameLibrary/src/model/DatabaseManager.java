@@ -15,8 +15,8 @@ import java.sql.Statement;
  */
 public class DatabaseManager {
 
-    private static final String DATABASE_URL =
-            "jdbc:sqlite:project.db";
+    public static final String DATABASE_FILENAME = "project.db";
+    private static final String DATABASE_URL = "jdbc:sqlite:" + DATABASE_FILENAME;
 
     /**
      * Establishes and returns a connection to the database.

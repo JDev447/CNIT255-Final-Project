@@ -3,23 +3,57 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
  */
 package gamelibrary;
-import java.sql.Connection;
-import java.sql.DriverManager;
+
+import controller.GameController;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
-/**
- *
- * @author joshuadevries
- */
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import model.DatabaseManager;
+import model.GameRepository;
+import model.GameTitle;
+import model.PCGame;
+import view.GameView;
+
 public class GameLibrary {
 
     public static void main(String[] args) {
-        try (Connection conn =
-                DriverManager.getConnection("jdbc:sqlite::memory:")) {
+        boolean consoleOnly = args.length > 0 && "--console".equals(args[0]);
+        Path database = Path.of(DatabaseManager.DATABASE_FILENAME);
+        GameRepository repository = new GameRepository();
 
-            System.out.println("SQLite connection successful!");
+        try {
+            boolean firstRun = Files.notExists(database);
+            DatabaseManager.initializeDatabase();
 
-        } catch (SQLException e) {
-            e.printStackTrace();
+            // Only seed a new database so restarts don't duplicate or restore a deleted game.
+            if (firstRun && repository.getAllGames().isEmpty()) {
+                repository.addGame(new PCGame("Outer Wilds", "Mobius Digital",
+                        "Adventure", 24.99, false, true, "Windows", 8.0));
+            }
+
+            System.out.println("SQLite database: " + database.toAbsolutePath());
+            System.out.println("Games in database:");
+            for (GameTitle game : repository.getAllGames()) {
+                System.out.println("  #" + game.getId() + " " + game);
+            }
+        } catch (SQLException ex) {
+            System.err.println("Could not open the game library: " + ex.getMessage());
+            if (!consoleOnly) {
+                SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null,
+                        "Could not open the game library: " + ex.getMessage(),
+                        "Database error", JOptionPane.ERROR_MESSAGE));
+            }
+            return;
+        }
+
+        if (!consoleOnly) {
+            SwingUtilities.invokeLater(() -> {
+                GameView view = new GameView();
+                new GameController(repository, view);
+                view.setVisible(true);
+            });
         }
     }
 }
