@@ -27,6 +27,7 @@ import model.ConsoleGame;
 import model.GameTitle;
 import model.PCGame;
 
+/** Displays the library table and game form, and forwards user actions to the controller. */
 public class GameView extends javax.swing.JFrame {
 
     private final JTextField title = new JTextField(16);
@@ -48,11 +49,24 @@ public class GameView extends javax.swing.JFrame {
     private final JLabel status = new JLabel(" ");
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"Title", "Developer", "Genre", "Price ($)", "Platform", "Owned"}, 0) {
+        /**
+         * Keeps table cells read-only so edits go through the form.
+         *
+         * @param row model row index
+         * @param column model column index
+         * @return always {@code false}
+         */
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
         }
 
+        /**
+         * Returns the type used to render and sort a table column.
+         *
+         * @param column model column index
+         * @return class of values stored in the column
+         */
         @Override
         public Class<?> getColumnClass(int column) {
             if (column == 3) {
@@ -63,6 +77,7 @@ public class GameView extends javax.swing.JFrame {
     };
     private final JTable table = new JTable(tableModel);
 
+    /** Creates the library window and its input and display controls. */
     public GameView() {
         initComponents();
         buildLibraryLayout();
@@ -125,10 +140,29 @@ public class GameView extends javax.swing.JFrame {
         physical.setEnabled(!pc);
     }
 
+    /**
+     * Captures the current form values before the controller validates them.
+     *
+     * @param title game title
+     * @param developer game developer
+     * @param genre game genre
+     * @param price price as entered
+     * @param pc whether the selected type is PC rather than console
+     * @param platform operating system or console name
+     * @param storage PC storage requirement as entered
+     * @param multiplayer whether the game supports multiplayer
+     * @param owned whether the game is marked as owned
+     * @param physicalCopy whether the console game has a physical copy
+     */
     public record GameInput(String title, String developer, String genre, String price,
             boolean pc, String platform, String storage, boolean multiplayer,
             boolean owned, boolean physicalCopy) { }
 
+    /**
+     * Collects text and selections from the form.
+     *
+     * @return unvalidated form values for the controller
+     */
     public GameInput getGameInput() {
         return new GameInput(title.getText().trim(), developer.getText().trim(),
                 genre.getText().trim(), price.getText().trim(), type.getSelectedIndex() == 0,
@@ -136,6 +170,11 @@ public class GameView extends javax.swing.JFrame {
                 owned.isSelected(), physical.isSelected());
     }
 
+    /**
+     * Replaces the displayed rows with the supplied games.
+     *
+     * @param games games in table model order
+     */
     public void showGames(List<GameTitle> games) {
         table.clearSelection();
         tableModel.setRowCount(0);
@@ -145,6 +184,11 @@ public class GameView extends javax.swing.JFrame {
         }
     }
 
+    /**
+     * Fills the form with a selected game, including its platform-specific fields.
+     *
+     * @param game game whose details should be displayed
+     */
     public void showGame(GameTitle game) {
         title.setText(game.getTitle());
         developer.setText(game.getDeveloper());
@@ -166,6 +210,7 @@ public class GameView extends javax.swing.JFrame {
         }
     }
 
+    /** Clears the selected row and restores the default form values. */
     public void clearForm() {
         table.clearSelection();
         title.setText("");
@@ -181,16 +226,31 @@ public class GameView extends javax.swing.JFrame {
         title.requestFocusInWindow();
     }
 
+    /**
+     * Finds the selected row in model order even after sorting.
+     *
+     * @return selected model row index, or {@code -1} if none is selected
+     */
     public int getSelectedGameRow() {
         int row = table.getSelectedRow();
         return row < 0 ? -1 : table.convertRowIndexToModel(row);
     }
 
+    /**
+     * Enables or disables actions that require a selected game.
+     *
+     * @param enabled whether Update and Delete should be enabled
+     */
     public void setSelectionActionsEnabled(boolean enabled) {
         update.setEnabled(enabled);
         delete.setEnabled(enabled);
     }
 
+    /**
+     * Registers a callback for settled table selection changes.
+     *
+     * @param action callback to run when selection changes
+     */
     public void onSelection(Runnable action) {
         table.getSelectionModel().addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting()) {
@@ -199,31 +259,67 @@ public class GameView extends javax.swing.JFrame {
         });
     }
 
+    /**
+     * Registers a callback for the Add button.
+     *
+     * @param action callback to run when Add is pressed
+     */
     public void onAdd(Runnable action) {
         add.addActionListener(event -> action.run());
     }
 
+    /**
+     * Registers a callback for the Update button.
+     *
+     * @param action callback to run when Update is pressed
+     */
     public void onUpdate(Runnable action) {
         update.addActionListener(event -> action.run());
     }
 
+    /**
+     * Registers a callback for the Delete button.
+     *
+     * @param action callback to run when Delete is pressed
+     */
     public void onDelete(Runnable action) {
         delete.addActionListener(event -> action.run());
     }
 
+    /**
+     * Registers a callback for the Clear button.
+     *
+     * @param action callback to run when Clear is pressed
+     */
     public void onClear(Runnable action) {
         clear.addActionListener(event -> action.run());
     }
 
+    /**
+     * Asks the user whether to delete the selected game.
+     *
+     * @param gameTitle title to show in the confirmation
+     * @return {@code true} only if the user confirms
+     */
     public boolean confirmDelete(String gameTitle) {
         return JOptionPane.showConfirmDialog(this, "Delete " + gameTitle + "?",
                 "Delete game", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
 
+    /**
+     * Updates the status message below the table.
+     *
+     * @param message new status text
+     */
     public void setStatus(String message) {
         status.setText(message);
     }
 
+    /**
+     * Shows an error without closing the library window.
+     *
+     * @param message explanation to display
+     */
     public void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Game Library", JOptionPane.ERROR_MESSAGE);
     }
@@ -248,6 +344,11 @@ public class GameView extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Delegates to the main application launcher.
+     *
+     * @param args command-line arguments forwarded to the application
+     */
     public static void main(String[] args) {
         GameLibrary.main(args);
     }

@@ -9,12 +9,19 @@ import model.GameTitle;
 import model.PCGame;
 import view.GameView;
 
+/** Coordinates user actions, validation, and updates to the SQLite-backed game library. */
 public class GameController {
 
     private final GameRepository repository;
     private final GameView view;
     private List<GameTitle> games = Collections.emptyList();
 
+    /**
+     * Connects the form actions to the repository and loads the saved games.
+     *
+     * @param repository source of saved games and destination for changes
+     * @param view window that provides form input and displays results
+     */
     public GameController(GameRepository repository, GameView view) {
         this.repository = repository;
         this.view = view;

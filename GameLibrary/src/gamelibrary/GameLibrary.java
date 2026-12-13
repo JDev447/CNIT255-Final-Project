@@ -16,8 +16,14 @@ import model.GameTitle;
 import model.PCGame;
 import view.GameView;
 
+/** Starts the game library and connects its model, view, and controller. */
 public class GameLibrary {
 
+    /**
+     * Initializes the database and normally opens the Swing window.
+     *
+     * @param args pass {@code --console} as the first argument to print stored games without opening the window
+     */
     public static void main(String[] args) {
         boolean consoleOnly = args.length > 0 && "--console".equals(args[0]);
         Path database = Path.of(DatabaseManager.DATABASE_FILENAME);
